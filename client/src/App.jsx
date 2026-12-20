@@ -4,6 +4,7 @@ import { api, loadSession, saveSession } from "./api.js";
 import Admin from "./Admin.jsx";
 import ErrorBoundary from "./components/ErrorBoundary.jsx";
 import { Backdrop } from "./components/ui.jsx";
+import Landing from "./Landing.jsx";
 import { Privacy, Terms } from "./Legal.jsx";
 import Login from "./Login.jsx";
 import { NamesProvider } from "./names.jsx";
@@ -43,11 +44,12 @@ export default function App() {
   const reassign = useCallback((id, reader) => api.reassign(token, id, reader), [token]);
   const decideAccess = useCallback((u, d) => api.decideAccess(token, u, d), [token]);
   const radiologist = session?.user.groups.includes("radiologist");
+  const isLanding = !session && pathname === "/";
 
   return (
     <>
-    <Backdrop />
-    <Shell session={session} onSignOut={onSignOut}>
+    {!isLanding && <Backdrop />}
+    <Shell session={session} onSignOut={onSignOut} landing={isLanding}>
       {/* A render error anywhere below shows a message here, not a blank app. */}
       <ErrorBoundary key={pathname}
                      fallback={({ reset }) => (
@@ -64,7 +66,7 @@ export default function App() {
         <Route path="/request-access" element={session ? <Navigate to={home(session)} />
                                                        : <RequestAccess request={api.requestAccess} />} />
         <Route path="/login" element={session ? <Navigate to={home(session)} /> : <Login onLogin={onLogin} />} />
-        <Route path="/" element={radiologist ? <Worklist load={loadWorklist} token={token} /> : <Navigate to={home(session)} />} />
+        <Route path="/" element={!session ? <Landing /> : radiologist ? <Worklist load={loadWorklist} token={token} /> : <Navigate to={home(session)} />} />
         <Route path="/studies/:id" element={radiologist
           ? <Study load={loadStudy} loadSeries={loadSeries} sendVerdict={sendVerdict}
                    saveDraft={saveDraft} token={token} />

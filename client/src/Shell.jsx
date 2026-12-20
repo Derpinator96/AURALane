@@ -121,21 +121,24 @@ function TopBar({ session, onSignOut, setNav }) {
   );
 }
 
-export default function Shell({ session, onSignOut, children }) {
+export default function Shell({ session, onSignOut, landing = false, children }) {
   const { pathname } = useLocation();
   const [nav, setNav] = useState(null);
 
   // The worklist names its own tabs; every other screen is named by its route.
   useEffect(() => {
-    if (pathname !== "/") document.title = `${titleFor(pathname)} · AURALane`;
-  }, [pathname]);
+    if (landing) document.title = "AURALane · Priority-sorted radiology triage";
+    else if (pathname !== "/") document.title = `${titleFor(pathname)} · AURALane`;
+  }, [pathname, landing]);
+
+  if (landing) return children;
 
   if (!session) {
     return (
       <div className="app app-bare">
         <div className="frame">
           <div className="bare-bar">
-            <Link to="/login" className="brand"><BrandLogo size={24} /><span>AURALane</span></Link>
+            <Link to="/" className="brand"><BrandLogo size={24} /><span>AURALane</span></Link>
             <span className="spacer" />
             <Banner />
             <ThemeToggle />
